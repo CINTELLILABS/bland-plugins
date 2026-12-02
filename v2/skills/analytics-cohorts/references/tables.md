@@ -10,7 +10,8 @@ is refused as `unknown or unallowlisted table`, a column not listed as
 (transcript text, summaries, payloads, phone numbers, prompts, variables) are
 refused as `denied column`: classify those with a disposition instead. The
 offline checker refuses anything not listed here; the API is the authority if
-it has moved ahead of this copy.
+it has moved ahead of this copy. Custom metrics also support exact matches on
+`own_number`; caller numbers and raw phone-number columns remain denied.
 
 ## Type classes
 
@@ -54,6 +55,7 @@ Computed per call, not stored. Bare names only: `calls.outcome` does not resolve
 | `outcome` | `=`, `!=`, `in`, `not_in` | one of contained, escalated_cold, escalated_warm, ai_abandoned, abandoned, agent_ended, voicemail, not_connected, errored |
 | `connected` | `=`, `!=` | a boolean |
 | `early_exit` | `=`, `!=` | a boolean |
+| `own_number` (custom metrics only) | `=`, `!=`, `in`, `not_in` | an organization-owned phone number in E.164 format |
 
 ### Usable columns
 

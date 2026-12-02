@@ -9,7 +9,8 @@
 // It is not the API: a clean result still needs the live request, and the
 // API stays the authority whenever its allowlist moves ahead of this copy.
 //
-// Usage: node validate-predicate.cjs <predicate.json>
+// Usage: node validate-predicate.cjs [--metric] <predicate.json>
+//   --metric admits own_number exact matches; the API checks number ownership.
 //   predicate.json: a whole cohort request body, { "predicate": { ... } },
 //   { "where": ... }, or the bare `where` node. A request or predicate with
 //   no `where`, and a bare `{}`, mean "no where": valid, light, 0 leaves
@@ -44,7 +45,7 @@ const NULL_OPS = ['is_null', 'is_not_null'];
 const LIST_OPS = ['in', 'not_in'];
 
 // Columns computed from a call rather than stored on it. Bare names only.
-const VIRTUAL_COLUMNS = Object.freeze({outcome: 'outcome', connected: 'predicate', early_exit: 'predicate'});
+const VIRTUAL_COLUMNS = Object.freeze({outcome: 'outcome', connected: 'predicate', early_exit: 'predicate', own_number: 'own_number'});
 
 // The ops each column kind takes.
 const OPS_BY_KIND = Object.freeze({
@@ -57,11 +58,13 @@ const OPS_BY_KIND = Object.freeze({
   complex: NULL_OPS,
   outcome: ['=', '!=', ...LIST_OPS],
   predicate: ['=', '!='],
+  own_number: ['=', '!=', ...LIST_OPS],
 });
 
 const TIMESTAMP_HINT = 'an ISO-8601 instant with a zone and at most millisecond precision';
 const VALUE_HINT = Object.freeze({
   string: 'a string',
+  own_number: 'an organization-owned phone number in E.164 format',
   outcome: `one of ${OUTCOMES.join(', ')}`,
   number: 'a finite number',
   boolean: 'a boolean',
@@ -132,6 +135,7 @@ function timestampLiteralBreach(value, kind) {
 function valueFitsKind(value, kind) {
   switch (kind) {
     case 'string': return typeof value === 'string';
+    case 'own_number': return typeof value === 'string' && /^\+[1-9]\d{1,14}$/.test(value);
     case 'outcome': return typeof value === 'string' && OUTCOMES.includes(value);
     case 'number': return typeof value === 'number' && Number.isFinite(value);
     case 'boolean':
@@ -171,7 +175,7 @@ function resolveColumn(col) {
   }
   if (!hasOwn(entry.columns, column)) return {error: `unknown column: ${table}.${column}`};
   if (entry.deny.includes(column)) {
-    return {error: `denied column (may not be used in a predicate): ${table}.${column}`};
+    return {error: `denied column (may not be used in a predicate): ${table}.${column}${table === 'calls' && (column === 'to' || column === 'from') ? '. Use own_number in custom metrics for exact matches (=, !=, in, not_in) on organization-owned numbers. Caller numbers remain denied.' : ''}`};
   }
   return {table, column, kind: columnKind(entry.columns[column]), virtual: null, entry};
 }
@@ -181,7 +185,7 @@ function resolveColumn(col) {
 // Every refusal for a raw `where` value plus the leaves counted, each refusal
 // naming its node. The walk stops counting (and refusing) once it passes the
 // leaf cap, exactly as the API does.
-function analyzePredicate(raw, root = 'where') {
+function analyzePredicate(raw, root = 'where', options = {}) {
   const violations = [];
   let leaves = 0;
   const walk = (node, path, depth) => {
@@ -229,6 +233,10 @@ function analyzePredicate(raw, root = 'where') {
       violations.push({path: `${path}.col`, message: resolved.error});
       return;
     }
+    if (resolved.virtual === 'own_number' && !options.allowOwnNumber) {
+      violations.push({path: `${path}.col`, message: 'own_number is supported only in custom metric filters'});
+      return;
+    }
     if (typeof op !== 'string' || !OPS.includes(op)) {
       violations.push({path: `${path}.op`, message: `must be one of ${OPS.join(', ')}`});
       return;
@@ -263,8 +271,8 @@ function analyzePredicate(raw, root = 'where') {
 }
 
 // Every refusal for a raw `where` value; empty when the predicate is valid.
-function validatePredicate(raw, root = 'where') {
-  return analyzePredicate(raw, root).violations;
+function validatePredicate(raw, root = 'where', options = {}) {
+  return analyzePredicate(raw, root, options).violations;
 }
 
 // "heavy" when any leaf reads a heavy table, else "light". A leaf whose
@@ -325,11 +333,11 @@ function locateWhere(document) {
   return {where: document};
 }
 
-function check(document) {
+function check(document, options = {}) {
   const located = locateWhere(document);
   if (located.absent) return {valid: true, cost_class: 'light', leaves: 0, violations: []};
   if (located.violation) return {valid: false, cost_class: 'heavy', leaves: 0, violations: [located.violation]};
-  const {violations, leaves} = analyzePredicate(located.where);
+  const {violations, leaves} = analyzePredicate(located.where, 'where', options);
   // A refused predicate reports heavy without walking it again.
   if (violations.length > 0) return {valid: false, cost_class: 'heavy', leaves, violations};
   return {valid: true, cost_class: predicateCostClass(located.where), leaves, violations};
@@ -355,10 +363,13 @@ module.exports = {
 };
 
 if (require.main === module) {
-  const [path] = process.argv.slice(2);
-  if (!path) {
+  const args = process.argv.slice(2);
+  const allowOwnNumber = args[0] === '--metric';
+  const [path, ...extra] = allowOwnNumber ? args.slice(1) : args;
+  if (!path || path.startsWith('--') || extra.length > 0) {
     console.error([
-      'Usage: node validate-predicate.cjs <predicate.json>',
+      'Usage: node validate-predicate.cjs [--metric] <predicate.json>',
+      '  --metric admits own_number exact matches; the API checks number ownership.',
       '  The file holds a cohort request body, { "predicate": { ... } }, { "where": ... }, or a bare where node.',
       '  No where (a request or predicate without one, or a bare {}) is valid: light, 0 leaves.',
     ].join('\n'));
@@ -371,7 +382,7 @@ if (require.main === module) {
     console.error(`validate-predicate: cannot read ${path}: ${error.message}`);
     process.exit(2);
   }
-  const result = check(document);
+  const result = check(document, {allowOwnNumber});
   console.log(JSON.stringify(result, null, 2));
   process.exit(result.valid ? 0 : 1);
 }

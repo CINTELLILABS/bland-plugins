@@ -81,8 +81,9 @@ Budget: one read. A question never writes.
 1. **Read** `GET …/metrics` for the scope. Note the customer count (the cap is
    10 and overrides count), each `key`, and the row being edited.
 2. **Write the definition** ([the definition](#the-definition)). For a query
-   metric, validate `spec.where` offline as a cohort `where`:
-   `node scripts/validate-predicate.cjs` on `{ "where": … }`.
+   metric, validate `spec.where` offline in metric mode:
+   `node scripts/validate-predicate.cjs --metric <predicate.json>` on
+   `{ "where": … }`. The API also checks phone-number ownership.
 3. **Confirm a judgment save.** A judgment create, or an edit that changes
    `kind`, `source`, `denominator` or `spec` and leaves or makes the metric a
    judgment metric, starts scoring the last 90 days of calls with the
@@ -165,6 +166,25 @@ the envelope `{ data, errors }`; a refusal has `data: null`,
 `spec.where`. `value` is `{ "col": "<column>" }`: required for `mean`,
 refused for `rate` and `count`, and it must be a numeric `calls` column from
 [tables](tables.md) (for example `call_length` or `price`).
+
+**Organization-owned numbers.** Custom query metrics can filter with the bare
+virtual column `own_number`. It reads the Bland number side of each call:
+`to` for inbound, `from` for outbound. An unknown direction has no number.
+Use only `=`, `!=`, `in` or `not_in`, with E.164 strings. Every literal,
+including exclusions, must be a number the organization currently owns.
+Read the organization's numbers through the [phone-number skill](../../phone-numbers/SKILL.md)
+when ownership is unclear; never infer ownership from a call log.
+Caller numbers and raw `to` / `from` columns remain denied. Do not use
+contains, prefix, range or null tests, or `own_number` as a mean's value.
+The offline checker validates shape, not ownership; an `INVALID_METRIC`
+violation on a literal means it is not owned at save time. Remove that literal
+or select a number the organization owns. Do not substitute a caller column.
+
+Synthetic example to exclude two organization-owned test numbers:
+
+```json
+{ "where": { "col": "own_number", "op": "not_in", "value": ["+12025550100", "+12025550101"] } }
+```
 
 **Judgment spec** over a published disposition of this agent:
 

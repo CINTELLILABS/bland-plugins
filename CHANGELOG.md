@@ -1,5 +1,11 @@
 # Changelog
 
+## norm 1.11.2 - 2026-12-02
+
+- Custom metrics can use `own_number` for exact matches on organization-owned
+  phone numbers. The offline checker has a metric-only mode; the API checks
+  ownership. Caller numbers and raw phone-number columns remain denied.
+
 ## bland 2.2.1 / norm 1.11.1 - 2026-10-20
 
 - Prefer generic MCP proxies when available; otherwise select an exact named
