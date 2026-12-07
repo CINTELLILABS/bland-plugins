@@ -23,6 +23,11 @@ A node is exactly one of four shapes:
 - The virtual columns `outcome`, `connected` and `early_exit` are written
   bare. They are computed per call ([semantics](semantics.md#virtual-columns)).
 - The tables and columns a leaf may name are in [tables](tables.md).
+- Custom metric filters additionally support the bare virtual `own_number`
+  with `=`, `!=`, `in` and `not_in` on organization-owned E.164 numbers.
+  Use the checker's `--metric` mode. It cannot check ownership; the API does.
+  This column is not available to cohorts. Caller numbers and raw `to` /
+  `from` remain denied. See [metric numbers](metrics.md#the-definition).
 
 ## Ops by type class
 
@@ -82,7 +87,8 @@ only the first.
 | `unknown or unallowlisted table: <table>` | The table cannot be named. Pick a table from [tables](tables.md); tables without a call id are never allowed. |
 | `table not available (not yet in the lake in any region): <table>` | `call_outcomes` and `disposition_value_facts` are refused today. Use the `outcome` virtual column or the `disposition` key instead. |
 | `unknown column: <table>.<column>` | The column does not exist on that table. Check the spelling and the table in [tables](tables.md). |
-| `denied column (may not be used in a predicate): <table>.<column>` | The column holds content or personal data. It cannot be filtered. Say so and hand off ([examples](examples.md)). |
+| `denied column (may not be used in a predicate): <table>.<column>` | The column holds content or personal data. Raw phone-number columns remain denied; custom metrics can use `own_number` for exact matches on owned numbers. Otherwise say so and hand off ([examples](examples.md)). |
+| `own_number is supported only in custom metric filters` | Use it only in a custom metric, with the checker's `--metric` mode. Do not send it to cohorts. |
 | `must be one of =, !=, in, …` | Unknown `op`. Use one of the eleven ops. |
 | `"<op>" does not apply to <col> (<kind>)` | The op does not fit the column's type class, such as `contains` on a number or `<` on a boolean. Pick an op from the table above. |
 | `must be absent for is_null` (or `is_not_null`) | Remove `value`. |

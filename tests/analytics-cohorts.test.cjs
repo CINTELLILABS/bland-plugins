@@ -16,6 +16,33 @@ const leaf = (col, op, value) => (value === undefined ? {col, op} : {col, op, va
 const ALL_OPS = '=, !=, in, not_in, <, <=, >, >=, is_null, is_not_null, contains';
 const INSTANT = 'an ISO-8601 instant with a zone and at most millisecond precision';
 
+test('own_number is metric-only and takes only exact E.164 matches', () => {
+  for (const op of ['=', '!=', 'in', 'not_in']) {
+    const where = {not: leaf('own_number', op, ['in', 'not_in'].includes(op) ? ['+12025550100', '+12025550101'] : '+12025550100')};
+    assert.deepEqual(validatePredicate(where), [{path: 'where.not.col', message: 'own_number is supported only in custom metric filters'}]);
+    assert.deepEqual(check({where}, {allowOwnNumber: true}), {valid: true, cost_class: 'light', leaves: 1, violations: []});
+    assert.equal(cli({where}, ['--metric']).status, 0);
+    assert.equal(cli({where}).status, 1);
+  }
+  for (const op of ['contains', '<', '<=', '>', '>=', 'is_null', 'is_not_null', 'like', 'prefix']) {
+    const result = check({not: leaf('own_number', op, '+12025550100')}, {allowOwnNumber: true});
+    assert.equal(result.valid, false);
+    assert.equal(result.violations[0].path, 'where.not.op');
+  }
+  for (const value of ['', '12025550100', '+1202%', '+1202\' OR TRUE', null, 12025550100, ['+12025550100', 1]]) {
+    const result = check(leaf('own_number', Array.isArray(value) ? 'in' : '=', value), {allowOwnNumber: true});
+    assert.equal(result.valid, false);
+    assert.equal(result.violations[0].path, 'where.value');
+  }
+  for (const col of ['to', 'from', 'calls.to', 'calls.from']) {
+    assert.match(check(leaf(col, '=', '+12025550100'), {allowOwnNumber: true}).violations[0].message, /denied column.*Use own_number/);
+  }
+  const page = readFileSync(join(skill, 'references/metrics.md'), 'utf8');
+  const example = [...page.matchAll(/```json\n([\s\S]*?)```/g)].map(match => JSON.parse(match[1])).find(doc => doc.where?.col === 'own_number');
+  assert.ok(example);
+  assert.equal(check(example, {allowOwnNumber: true}).valid, true);
+});
+
 test('limits and outcomes match the API', () => {
   assert.equal(MAX_DEPTH, 8);
   assert.equal(MAX_LEAVES, 64);
@@ -47,7 +74,7 @@ for (const [label, raw, expected] of [
   ['a table the lake has in no region yet', leaf('call_outcomes.close_reason', '=', 'agent'), ['where.col: table not available (not yet in the lake in any region): call_outcomes']],
   ['an unknown column', leaf('pathway_events.nope', 'is_null'), ['where.col: unknown column: pathway_events.nope']],
   ['an unknown bare column (resolved against calls)', leaf('nope', 'is_null'), ['where.col: unknown column: calls.nope']],
-  ['a denied bare column', leaf('to', '=', '+1555'), ['where.col: denied column (may not be used in a predicate): calls.to']],
+  ['a denied bare column', leaf('to', '=', '+1555'), ['where.col: denied column (may not be used in a predicate): calls.to. Use own_number in custom metrics for exact matches (=, !=, in, not_in) on organization-owned numbers. Caller numbers remain denied.']],
   ['a denied joined column', leaf('pathway_events.payload', 'is_not_null'), ['where.col: denied column (may not be used in a predicate): pathway_events.payload']],
   ['three parts', leaf('a.b.c', 'is_null'), ['where.col: a.b.c must be <column> or <table>.<column>']],
   ['an empty part', leaf('calls.', 'is_null'), ['where.col: calls. must be <column> or <table>.<column>']],
@@ -92,7 +119,7 @@ test('names the offending node by its path and reports every refusal', () => {
     {or: [leaf('to', 'is_null'), {not: leaf('call_length', 'contains', 'x')}]},
     leaf('call.sid', 'is_null'),
   ]}), [
-    'where.and[1].or[0].col: denied column (may not be used in a predicate): calls.to',
+    'where.and[1].or[0].col: denied column (may not be used in a predicate): calls.to. Use own_number in custom metrics for exact matches (=, !=, in, not_in) on organization-owned numbers. Caller numbers remain denied.',
     'where.and[1].or[1].not.op: "contains" does not apply to call_length (number)',
     'where.and[2].col: unknown or unallowlisted table: call',
   ]);
@@ -111,7 +138,7 @@ test('a node carrying a stray wrapper key is checked as a node and refused, not 
 
 test('honors a custom root', () => {
   assert.deepEqual(validatePredicate({and: [leaf('to', 'is_null')]}, 'predicate.where'), [
-    {path: 'predicate.where.and[0].col', message: 'denied column (may not be used in a predicate): calls.to'},
+    {path: 'predicate.where.and[0].col', message: 'denied column (may not be used in a predicate): calls.to. Use own_number in custom metrics for exact matches (=, !=, in, not_in) on organization-owned numbers. Caller numbers remain denied.'},
   ]);
 });
 
@@ -235,11 +262,11 @@ test('cost class: light, heavy, and unresolvable counts as heavy', () => {
   assert.equal(predicateCostClass('nope'), 'heavy');
 });
 
-const cli = document => {
+const cli = (document, args = []) => {
   const dir = mkdtempSync(join(tmpdir(), 'cohort-predicate-'));
   const file = join(dir, 'predicate.json');
   writeFileSync(file, typeof document === 'string' ? document : JSON.stringify(document));
-  const run = spawnSync(process.execPath, [script, file], {encoding: 'utf8'});
+  const run = spawnSync(process.execPath, [script, ...args, file], {encoding: 'utf8'});
   return {status: run.status, out: run.stdout ? JSON.parse(run.stdout) : null, err: run.stderr};
 };
 
@@ -277,7 +304,7 @@ test('CLI: a request or predicate with no where is valid, light, with no leaves'
   // A where beside other predicate keys is still checked.
   const {status, out} = cli({outcomes: ['abandoned'], where: leaf('to', 'is_null')});
   assert.equal(status, 1);
-  assert.deepEqual(out.violations, [{path: 'where.col', message: 'denied column (may not be used in a predicate): calls.to'}]);
+  assert.deepEqual(out.violations, [{path: 'where.col', message: 'denied column (may not be used in a predicate): calls.to. Use own_number in custom metrics for exact matches (=, !=, in, not_in) on organization-owned numbers. Caller numbers remain denied.'}]);
 });
 
 test('CLI: usage and unreadable input exit 2', () => {
@@ -320,7 +347,7 @@ test('a bare {} file means no where, while the raw validator stays strict', () =
 test('CLI usage names every accepted shape, including a bare {}', () => {
   const run = spawnSync(process.execPath, [script], {encoding: 'utf8'});
   assert.equal(run.status, 2);
-  assert.match(run.stderr, /Usage: node validate-predicate\.cjs <predicate\.json>/);
+  assert.match(run.stderr, /Usage: node validate-predicate\.cjs \[--metric\] <predicate\.json>/);
   assert.match(run.stderr, /bare \{\}\) is valid: light, 0 leaves/);
 });
 

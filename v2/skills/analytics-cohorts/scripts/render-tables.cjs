@@ -51,7 +51,7 @@ function tableSection(name, entry) {
     lines.push('Computed per call, not stored. Bare names only: `calls.outcome` does not resolve.', '');
     lines.push('| Column | Ops | Value |', '| --- | --- | --- |');
     for (const [column, kind] of Object.entries(VIRTUAL_COLUMNS)) {
-      lines.push(`| ${code(column)} | ${opList(kind)} | ${VALUE_HINT[kind]} |`);
+      lines.push(`| ${code(column)}${column === 'own_number' ? ' (custom metrics only)' : ''} | ${opList(kind)} | ${VALUE_HINT[kind]} |`);
     }
     lines.push('');
   }
@@ -84,7 +84,8 @@ function renderTables() {
     '(transcript text, summaries, payloads, phone numbers, prompts, variables) are',
     'refused as `denied column`: classify those with a disposition instead. The',
     'offline checker refuses anything not listed here; the API is the authority if',
-    'it has moved ahead of this copy.',
+    'it has moved ahead of this copy. Custom metrics also support exact matches on',
+    '`own_number`; caller numbers and raw phone-number columns remain denied.',
     '',
     '## Type classes',
     '',
