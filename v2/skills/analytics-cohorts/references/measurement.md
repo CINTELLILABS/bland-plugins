@@ -22,7 +22,8 @@ fill a gap with a plausible figure. A `null` is "no number yet", not zero.
 
 ## Step 1: the summary tiles
 
-Start here, so the numbers match the Analytics page the user is looking at.
+Start here when the user asks about a displayed tile. For an ad hoc report,
+go directly to [query_analytics](#step-2-query_analytics).
 
 `bland_api_get` on `/v2/analytics/agents/<agent id>/summary` (or
 `/v2/analytics/org/summary`) with:
@@ -191,6 +192,35 @@ Go here for "which calls", or to scope a `calls` query to one agent.
    Conversations page, or read its ids for a judge run.
 
 ## Recipes
+
+**What percentage of our calls failed today?** Use the requested timezone to
+resolve the calendar day. This example counts calls created on December 8 UTC.
+Replace both boundaries for the requested period. The extra upper-bound filter
+excludes calls at exactly midnight on the next day.
+
+```json
+{
+  "table": "calls",
+  "date_range": {"since": "2026-12-08T00:00:00Z", "until": "2026-12-09T00:00:00Z"},
+  "filters": [{"col": "created_at", "op": "<", "val": "2026-12-09T00:00:00Z"}],
+  "metrics": [
+    {"fn": "count", "label": "failed_calls", "filters": [{"col": "status", "op": "=", "val": "failed"}]},
+    {"fn": "count", "label": "all_calls"}
+  ]
+}
+```
+
+Return both counts. Compute the percentage as `100 × failed_calls / all_calls`.
+a zero denominator has no percentage. The same query with
+`"ratio": {"num": "failed_calls", "den": "all_calls"}` returns only the
+fraction. For a breakdown, send one count and `"dimensions": ["status"]`.
+
+Check the current action schema for the requested timestamp and attribution
+fields. A pathway version number alone cannot identify calls routed to a V2
+agent version. If a required field or time basis is unavailable, explain which
+part of the question remains unanswered. A capped call list cannot establish
+an organization-wide percentage. Fetch individual calls when the user needs
+examples or evidence for specific calls.
 
 - **Containment this week, as the page shows it:** Step 1, `window=7`, the
   `containment` entry.

@@ -7,10 +7,9 @@ description: Use when building a list or cohort of conversations that match a co
 
 Before server work, read [API tool selection](../api-workspace/references/api.md#named-endpoint-fallback). Overrides proxy-only instructions.
 
-A **cohort** is a materialized, expiring snapshot of call ids, built once from
-a predicate and a window. New calls never join.
+A **cohort** snapshots matching call ids for a time window. It expires. New calls never join.
 
-Use a cohort for "which calls" or "how many calls" on call columns. Journeys
+[Query](references/measurement.md) counts and rates. Build cohorts for matching calls, reusable populations or cohort-only conditions. Journeys
 belong to the [Sankey definition](../analytics-authoring/SKILL.md); what was
 said to [dispositions](../evaluations/references/dispositions.md).
 
@@ -91,9 +90,8 @@ Say the rule and hand off; never approximate with a lookalike predicate.
 - **Text search in denied columns** (transcripts, summaries, payloads, phone
   numbers). "Caller asked for a human" is a classification: define a
   disposition, then filter on its value.
-- **Aggregates across calls** (averages, rates, top-N, per-day series). Climb
-  the [measurement](references/measurement.md) ladder: tiles, then
-  `query_analytics`, then a cohort.
+- **Aggregates across calls** (averages, rates, top-N, per-day series). Use
+  [measurement](references/measurement.md) for the query or displayed tile.
 
 Worked prompts are in [examples](references/examples.md). For a headline tile
 (read, add, edit, delete, backfill) follow [metrics](references/metrics.md).

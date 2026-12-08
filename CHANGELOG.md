@@ -1,5 +1,10 @@
 # Changelog
 
+## norm 1.11.3 - 2026-12-08
+
+- Route call reporting questions to structured Analytics queries. Include a
+  worked example for counts and percentages over the same calendar window.
+
 ## norm 1.11.2 - 2026-12-02
 
 - Custom metrics can use `own_number` for exact matches on organization-owned
