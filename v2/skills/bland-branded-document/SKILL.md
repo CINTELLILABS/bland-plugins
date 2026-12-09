@@ -12,6 +12,13 @@ Use the white US Letter master, 64 px side margins, 60 px top margin, Geist body
 Write the verified content as JSON using the [content format](references/content-format.md). Keep JSON and HTML in the authorized workspace for revisions. Run the following with the installed skill directory as the working directory and absolute paths to the task files.
 
     node scripts/build_document.cjs /workspace/report.json --output /workspace/report.html
-    node scripts/export_pdf.cjs /workspace/report.html /workspace/report.pdf
+Export with a trusted host installation of Playwright and Chromium. Set `NODE_PATH` for this command to the absolute `node_modules` directory that contains the host’s Playwright package. The helper runs from the plugin cache, which can be separate from that installation.
 
-The builder embeds the fonts and logo and escapes content. PDF export requires Playwright and Chromium. Use the renderer provided by the host when available. Inspect the rendered pages, footer clearance, links, evidence labels and totals. For Slack, use the authorized PDF attachment tool with its supported inputs. A saved workspace file and a confirmed Slack upload are separate outcomes.
+    NODE_PATH=/absolute/path/to/renderer/node_modules node scripts/export_pdf.cjs /workspace/report.html /workspace/report.pdf
+
+If you manage the renderer and need to provision it, install the pinned package in a dedicated directory and install its matching Chromium. Use that directory’s `node_modules` path above.
+
+    npm install --prefix /absolute/path/to/renderer --save-exact playwright@1.60.0
+    /absolute/path/to/renderer/node_modules/.bin/playwright install chromium
+
+The builder embeds the fonts and logo and escapes content. Inspect the rendered pages, footer clearance, links, evidence labels and totals. For Slack, use the authorized PDF attachment tool with its supported inputs. A saved workspace file and a confirmed Slack upload are separate outcomes.

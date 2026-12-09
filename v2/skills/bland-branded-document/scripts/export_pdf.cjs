@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // Render authored HTML as a PDF; interactive review uses the available browser tools.
-const { chromium } = require('playwright');
 const { mkdir, readFile } = require('node:fs/promises');
 const { dirname, resolve } = require('node:path');
 
@@ -9,6 +8,14 @@ async function main() {
   if (!htmlPath || !output || (options.length && (options.length !== 2 || options[0] !== '--browser-path'))) {
     throw new Error('Usage: export_pdf.cjs <workspace-html-file> <output.pdf> [--browser-path <chromium>]');
   }
+  let playwright;
+  try {
+    playwright = require.resolve('playwright');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    throw new Error('Playwright is missing. Set NODE_PATH to the trusted renderer host’s node_modules directory and retry. See SKILL.md for setup.');
+  }
+  const { chromium } = require(playwright);
   const browser = await chromium.launch({ headless: true, ...(options[1] ? { executablePath: options[1] } : {}) });
   try {
     const page = await browser.newPage({ javaScriptEnabled: false, serviceWorkers: 'block', viewport: { width: 1100, height: 1200 } });

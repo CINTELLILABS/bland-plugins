@@ -98,3 +98,15 @@ for (const [skill, script, list] of [
     assert.equal(fs.readFileSync(output, 'utf8'), revised);
   });
 }
+
+test('the installed PDF helper reports usage before loading optional host dependencies', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'norm-brand-installed-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const helper = path.join(dir, 'export_pdf.cjs');
+  fs.copyFileSync(path.join(skills, 'bland-branded-document', 'scripts', 'export_pdf.cjs'), helper);
+  const run = (...args) => execFileSync(process.execPath, [helper, ...args], {
+    cwd: dir, env: { ...process.env, NODE_PATH: '' }, stdio: 'pipe'
+  });
+  assert.throws(() => run(), /Usage: export_pdf/);
+  assert.throws(() => run('report.html', 'out.pdf'), /NODE_PATH/);
+});
