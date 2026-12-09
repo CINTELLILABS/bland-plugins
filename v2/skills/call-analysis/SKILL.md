@@ -12,6 +12,9 @@ required. Follow [API identity and privacy](../api-workspace/references/api.md).
 For what evidence a call leaves, where, and when each piece appears, read
 [how it works](references/how-it-works.md).
 
+For counts, rates, trends and breakdowns, start with [query_analytics](../analytics-cohorts/references/measurement.md).
+Use the workflow below for records, recordings, exports and qualitative evidence.
+
 1. Read [retrieval](references/retrieval.md) before selecting a cohort. For
    one v2 agent's calls, or for texts, API chats and web chats, read
    [conversations](references/conversations.md) first: `/v1/calls` cannot

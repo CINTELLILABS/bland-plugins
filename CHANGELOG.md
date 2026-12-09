@@ -1,5 +1,15 @@
 # Changelog
 
+## norm 1.11.4 - 2026-12-09
+
+- Prepare Bland-branded analytics reports and decks with measured comparisons, eligible cohorts, and verified call evidence. Review active experiments, transfers, and disposition quality against the customer’s stated objectives.
+- Explain the evidence behind suggested repairs and distinguish a required handoff from downstream resolution. Use the scoped custom-metric catalog when available.
+
+## norm 1.11.3 - 2026-12-08
+
+- Route call reporting questions to structured Analytics queries. Include a
+  worked example for counts and percentages over the same calendar window.
+
 ## norm 1.11.2 - 2026-12-02
 
 - Custom metrics can use `own_number` for exact matches on organization-owned

@@ -1,5 +1,5 @@
 ---
-description: Work on the Analytics page for the agent in view. Build, edit or simplify the analytics Sankey ("Where conversations go") through a customer waypoint definition, or build a conversation cohort ("show me the calls where…", "how many calls…") from outcomes and lake columns and open it on the Conversations page. Explains what the chart or a cohort cannot express and hands that to dispositions or query_analytics.
+description: Work on the Analytics page for the agent in view. Query call totals, rates and breakdowns, build, edit or simplify the analytics Sankey ("Where conversations go") through a customer waypoint definition, or build a conversation cohort ("show me the calls where…") from outcomes and lake columns and open it on the Conversations page. Explains what the chart or a cohort cannot express and hands that to dispositions or query_analytics.
 argument-hint: "<what to change or ask about the Sankey, or which calls to list>"
 allowed-tools:
   - "Read"
@@ -11,7 +11,7 @@ allowed-tools:
   - "mcp__plugin_norm_bland__*"
 ---
 
-# /norm:analytics: the Sankey or a conversation cohort
+# /norm:analytics: call metrics, Sankey charts and conversation cohorts
 
 Request:
 
@@ -19,11 +19,14 @@ Request:
 $ARGUMENTS
 ```
 
-Resolve the agent, window and filters from the attached page context first.
-Then pick one branch.
+Use the requested scope and time window. In the dashboard, use the attached
+page context when available. In Slack, use the linked organization.
 
-- **Cohort branch.** The request asks for a list, a cohort, "which calls",
-  "show me the calls where…", or "how many calls where…". Go to
+- **Reporting.** For a count, rate, comparison or breakdown, submit a structured
+  `query_analytics` request. For a displayed tile, read its published summary.
+  See [measurement](../skills/analytics-cohorts/references/measurement.md).
+- **Cohort branch.** The request asks for a list, a saved cohort, or "show me
+  the calls where…". Go to
   [Cohort](#cohort).
 - **Sankey branch.** The request is about the chart: stages, groups, labels,
   parallel branches, the unclassified share. Go to [Sankey](#sankey).
