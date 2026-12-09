@@ -24,6 +24,7 @@ dispositions, external resources and operational surfaces, read the
 | Simulate a caller or investigate a test result | [Testing](../../v2-testing/SKILL.md) |
 | Test actual audio, interruptions, recovery, or response latency | [Voice evidence](../../v2-testing/references/voice.md) |
 | Build, edit or simplify the analytics Sankey (waypoint groups, stages, parallel branches) | [Analytics authoring](../../analytics-authoring/SKILL.md) |
+| Prepare a customer performance report or a slide deck from call data | [Analytics reporting](../../analytics-reporting/SKILL.md), [portrait reports](../../bland-branded-document/SKILL.md), [slide decks](../../bland-branded-deck/SKILL.md) |
 | List or count the calls matching a condition (outcome, length, metadata, tools, webhooks); open them on the Conversations page | [Analytics cohorts](../../analytics-cohorts/SKILL.md), [predicate grammar](../../analytics-cohorts/references/grammar.md) |
 | Analyze hundreds or thousands of calls with code | [Call analysis skill](../../call-analysis/SKILL.md), [retrieval and pagination](../../call-analysis/references/retrieval.md), [analysis recipe](../../call-analysis/references/analysis.md) |
 | Save, publish, promote, rollback, or select a version | [Lifecycle](../../v2-lifecycle/SKILL.md), [lifecycle API](../../v2-lifecycle/references/api.md) |
