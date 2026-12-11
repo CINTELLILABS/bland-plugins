@@ -19,6 +19,12 @@
   `dev/benchmarks`.
 - The leak scan no longer flags the Opus audio codec on a line that lists
   codecs.
+- Capture As is the default for collected values. `v2-authoring`,
+  `v2-maintenance`, `booking-pilot`, `/norm:build` and `/norm:validate` set or
+  check `captureAs` on every extraction row that collects a name, phone
+  number, email, address, ID or date. The node catalog lists each kind and its
+  parts.
+- The alerts API reference documents `delivery.slack`.
 
 ## norm 1.11.2 - 2026-12-02
 

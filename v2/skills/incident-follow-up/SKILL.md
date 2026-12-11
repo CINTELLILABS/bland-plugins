@@ -29,8 +29,10 @@ the join needs.
 1. **Affected calls.** Build a cohort for the window, the affected agent and
    the failure signature ([predicate grammar](../analytics-cohorts/references/grammar.md)).
    Record the predicate and the count. Read the ids.
-2. **Later attempts.** Build a second cohort from the end of the window to
-   now, same agent. Match callers across the two from the call records.
+2. **Later attempts.** Build a second cohort from the start of the window
+   to now, same agent, every outcome. Match callers across the two from the
+   call records. A recovery is a success after that caller's failed attempt,
+   inside the window or after it.
 3. **Join in code.** Save both sets in workspace files and classify each
    affected request ([analysis recipe](../call-analysis/references/analysis.md)):
 
@@ -54,9 +56,10 @@ affected = unresolved + recovered + awaiting record
 
 ## Acceptance check
 
-Seed a failed booking, a retry that later succeeds, two calls about one
+Seed a failed booking, a retry that succeeds inside the window, one that
+succeeds after it, two calls about one
 unresolved request, and a call on an unaffected route. The failed request
-appears once, the recovered one drops out, the unaffected route is excluded,
+appears once, both recovered ones drop out, the unaffected route is excluded,
 and the list matches a hand-labeled one.
 
 ## Confirm before

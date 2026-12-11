@@ -26,7 +26,7 @@ Keep them apart; merging two of them causes most false alarms.
 | Setting | Field | Example |
 |---|---|---|
 | Symptom on one call | `metric` with `operator` and `value` | a call with silences above a count |
-| Share of calls | `percentage` | more than 10% of calls |
+| Share of calls | `percentage` | 10% of calls or more |
 | Window | `lookback_ms` | the last 10 minutes |
 | Denominator floor | `min_calls` | at least 20 calls in the window |
 
@@ -48,20 +48,22 @@ Budget: one list read, the previews, one confirmed create.
 4. **Open the calls.** POST `/v1/alerts/preview/calls` for one flagged bar.
    Genuine dead air, or ordinary pauses? Adjust the per-call value, not the
    share.
-5. **Clock changes.** Run the preview across the account's daylight-saving
-   boundary before accepting the rule.
+5. **Clock changes.** The preview reaches back `24h` or `7d` only. When a
+   daylight-saving change falls inside it, check the bars on both sides.
+   Otherwise report the boundary as untested.
 6. **Report the rule:** the four settings, the windows it would have flagged,
    sample calls, and what it cannot see.
-7. **Create it** through automations, after the confirm. Delivery goes to
-   email, a saved tool, or a Slack channel on the organization's Slack
-   connection (`delivery.slack`, picked on the Alerts page).
+7. **Create it** through automations, after the confirm. Delivery: email, a
+   saved tool (`delivery.tools[]`), or a channel on the organization's Slack
+   connection (`delivery.slack`).
 
 ## Acceptance check
 
 Replay a known incident, a quiet period and a low-volume interval. The
 incident window and its calls are flagged, the quiet controls stay quiet, and
-the daylight-saving boundary was tested. With a rule of "more than 10%", a
-window at 8% and one at exactly 10% do not fire; one at 12% does.
+the daylight-saving boundary was checked or reported untested. A level fires
+at its `percentage` or above: at 0.1, 8% is quiet; exactly 10% and 12% fire.
+Asked for strictly "more than 10%", say 10% fires too and ask.
 
 ## Confirm before
 

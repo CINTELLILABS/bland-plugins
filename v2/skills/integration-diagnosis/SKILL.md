@@ -20,11 +20,16 @@ in step 4.
 
 ## Workflow
 
-Budget: two tool-log reads, one definition read, one stats read, one cohort.
+Budget: two tool-log reads, two timeline reads, one definition read, one
+stats read, one cohort.
 
 1. **Both exchanges.** `bland_api_get` `/v2/tools/logs?call_id=<call id>` for
-   each call. Keep the request inputs, the response, `status`, `error_type`
-   and the time.
+   each call: inputs, `status`, `error_type`, `error_message`, the time. The
+   log keeps no response body. Read each response from the call's event
+   timeline, `/v1/pathway_calls/<call id>?v=2`
+   ([call reads](../call-analysis/references/retrieval.md#api-surfaces)). A
+   response found in neither: report the missing evidence and ask for a
+   confirmed sandbox replay.
 2. **The definition.** `bland_api_get` `/v1/tools/<id>`. List the response
    fields the agent reads: mapped variables, and fields a later step or
    condition depends on.
@@ -32,10 +37,14 @@ Budget: two tool-log reads, one definition read, one stats read, one cohort.
    first one that is missing, empty or a different type: expected value,
    actual value, and what the agent did next because of it. A difference in a
    field nothing consumes is not the cause.
-4. **Whose failure.** A missing log row with "HTTP 0" on the call is the
-   stored definition ([the HTTP-0 trap](../v2-runtime/references/tool-library.md#the-http-0-trap)).
-   A row with an error is the service behind it. A success row with an
-   incomplete body is the provider's data.
+4. **Whose failure.** Read `error_type` and `error_message` first
+   ([causes](../tool-library/references/how-it-works.md#when-it-goes-wrong)).
+   No log row and "HTTP 0" on the call: the stored definition
+   ([the HTTP-0 trap](../v2-runtime/references/tool-library.md#the-http-0-trap)).
+   `ZodError`: the tool's inputs or schema. "REST API request failed" with
+   401 or 403: the secret or connection; with 400, 404 or 422: the tool's
+   URL or body; with 5xx: the provider. A success row with an incomplete
+   body: the provider's data.
 5. **Scope.** `/v2/tools/logs/stats?tool_id=<uuid>&group_by=error_type&status=error&period=week`
    for error counts. For incomplete-but-200 responses, build the affected
    cohort with [analytics-cohorts](../analytics-cohorts/SKILL.md) and give the

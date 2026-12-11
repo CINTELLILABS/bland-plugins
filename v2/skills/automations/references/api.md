@@ -209,7 +209,10 @@ Create body:
   `lookback_ms` is one of 600000, 1800000, 3600000, 10800000, 86400000.
   Levels: `INFO`, `WARNING`, `CRITICAL`.
 - `delivery.emails[]` sends email. `delivery.tools[]` (`{id, input}`) runs a
-  saved tool; this is how Slack or a webhook is reached. `delivery.phone`
+  saved tool, which is how a webhook or another system is reached.
+  `delivery.slack` (`{resource_id, channel_id}`) posts to a channel on the
+  organization's Slack connection. The save checks the channel against that
+  connection; pick both on the Alerts page. `delivery.phone`
   (`{numbers, from, say}`) **places real calls when the alert starts at or
   rises to CRITICAL**. Email and tools are sent when an alert starts,
   escalates and resolves; not when it drops a level.

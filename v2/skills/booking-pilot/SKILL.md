@@ -32,7 +32,9 @@ Budget: the reads each owning skill names, then only its writes.
    the sandbox.
 2. **Agent.** Design the flow with [v2-authoring](../v2-authoring/SKILL.md):
    identify the caller, pick the service, offer real slots, book, read back
-   the confirmation. Booking is a strict workflow. Confirm success from the
+   the confirmation. Set `captureAs` on each row that collects the caller's
+   name, phone, email or date of birth, so the value is confirmed before a
+   tool uses it. Booking is a strict workflow. Confirm success from the
    booking id the tool returns, and offer alternatives from the availability
    response, never from memory.
 3. **Simulate.** Scenarios for a clean booking, a taken slot, an unknown

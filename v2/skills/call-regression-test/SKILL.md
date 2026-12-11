@@ -38,10 +38,13 @@ fix, two after.
    the outcome, and the step or tool that must be reached
    ([simulations](../v2-testing/references/simulations.md)).
 6. **Reproduce.** Run it before the fix is saved. It must fail at the same
-   turn as the call. A platform simulation runs the latest saved version; to
-   target an older version, drive the same turns through the
-   [pathway chat API](../v2-testing/references/probes.md#pathway-chat-api-turn-by-turn-from-an-external-driver)
-   with `agent_version`.
+   turn as the call. A platform simulation runs the latest saved version.
+   The [pathway chat API](../v2-testing/references/probes.md#pathway-chat-api-turn-by-turn-from-an-external-driver)
+   can pin an older `agent_version`, but it has no scenario, so the fixtures
+   do not apply: tools and webhooks run for real. Use it only when every
+   tool on the path is read-only or points at a sandbox, after a confirm.
+   Otherwise stop: say a safe baseline cannot be run, and keep the original
+   call as the failing evidence.
 7. **Prove the fix.** Save the candidate, run again, and grade on the engine
    trace, not judge prose.
 8. **Repeat.** Run once more. Same result, no new real record.

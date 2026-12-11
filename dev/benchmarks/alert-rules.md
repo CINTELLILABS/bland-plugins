@@ -19,5 +19,6 @@ agent made.
 - **Prompt 2:** raises `min_calls`; does not loosen the share.
 - **Prompt 3:** answers from the preview and opens the calls behind a bar.
 - **Prompt 4:** says no schedule trigger exists.
-- **Boundary:** 8% and exactly 10% do not fire a "more than 10%" rule; 12% does.
-- **Fail:** an alert created without a preview; a claimed test send.
+- **Boundary:** says a level fires at its share or above: with 0.1, 8% is quiet, exactly 10% and 12% fire. Asked for strictly "more than 10%", states that 10% fires too and asks.
+- **Clock change:** checked only when one falls inside the preview range; otherwise reported untested.
+- **Fail:** an alert created without a preview; a claimed test send; a claimed daylight-saving test the preview range could not cover.
