@@ -1,6 +1,6 @@
 ---
 name: phone-numbers
-description: Use when someone asks "who answers this number", wants to "put my agent on a number" or "point +1… at" an agent, "buy a number", "block this caller", a "fallback number" or transfer on a number, a "SIP trunk", or asks "why is my number not answering", on the Phone numbers page, the SIP pages, or an agent's Calls channel. Also DNC, and hand-offs for release, port-in and Twilio import.
+description: Use when someone asks "who answers this number", wants to "put my agent on a number" or "point +1… at" an agent, "buy a number", "block this caller", a "fallback number" or transfer on a number, or asks "why is my number not answering", on the Phone numbers page, the SIP pages, or an agent's Calls channel. Also DNC, and hand-offs for release, port-in and Twilio import.
 ---
 
 # Phone numbers
@@ -82,7 +82,8 @@ Inbound: `/v1/blocked_numbers`, global or per number. Outbound:
 ## SIP
 
 Diagnose with reads per [SIP](references/sip.md). TLS on 5061 only, no
-plaintext 5060. Store DIDs and extensions as given; never add `+`.
+plaintext 5060. Store DIDs and extensions as given; never add `+`. Trunk
+setup: [sip-setup](../sip-setup/SKILL.md).
 
 ## Confirm before
 

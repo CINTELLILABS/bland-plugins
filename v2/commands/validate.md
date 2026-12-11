@@ -109,6 +109,7 @@ These six have a deterministic twin in `bin/norm-migrate-audit.cjs` (checks A0â€
 
 18. No plaintext credential printed into your report output (check headers/URLs before quoting them â€” redact).
 19. Unresolvable `{{placeholders}}` in prompts flagged (they render as literal text at runtime).
+29. **Capture As on collected values** (WARN): an extraction row whose key or description collects a name, phone number, email, address, ID or code, or date has `captureAs` set to a valid kind or `kind.part` (see `v2-snapshot` node catalog). List each row without one. Also flag a step prompt that asks the model to spell a value back when the row already has `captureAs`.
 
 Output: a numbered status table, each FAIL with the JSON path and the one-line
 fix, and each N/A or NOT VERIFIED with its reason. Keep schema failures,
