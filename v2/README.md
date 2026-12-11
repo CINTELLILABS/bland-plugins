@@ -151,6 +151,25 @@ Written for agents WITHOUT access to the Bland platform source — everything is
 - **[dispositions](skills/dispositions/SKILL.md)** — the Dispositions page: post-call outputs produced on every completed call, built from extractors, judges, agent variables or custom code, tested on real calls, published with a billing acknowledgement, calibrated with corrections and align, backfilled onto past calls, and migrated from v1 citations and outcomes.
 - **[triage-issues](skills/triage-issues/SKILL.md)** — file an issue from a bad call with its evidence, work and link issues, never write `@norm` into a comment.
 
+### Field workflow skills
+
+Each one takes a job a deployment engineer hands over and ends at a result
+that can be checked. They own the order and the acceptance check; routes stay
+in the skills above.
+
+1. **[sip-setup](skills/sip-setup/SKILL.md)**: connect a carrier, PBX or contact-center platform over SIP: intake, the inbound IP allowlist, a carrier-direct trunk, numbers, header mapping, SIP REFER and other transfers, a guide per provider, a test plan and troubleshooting by SIP code.
+2. **[report-dashboards](skills/report-dashboards/SKILL.md)**: a self-contained HTML report with filters and drill-down, reconciled to a frozen export, with inspectable metric definitions and a CSV.
+3. **[call-outcome-verification](skills/call-outcome-verification/SKILL.md)**: line up the spoken promise, the tool attempts and the saved record for one call; a verdict, or unresolved.
+4. **[integration-diagnosis](skills/integration-diagnosis/SKILL.md)**: compare a failing exchange with a working one on the fields the agent consumes; first failing step, scope and a handoff.
+5. **[incident-follow-up](skills/incident-follow-up/SKILL.md)**: one row per unresolved request after an incident, recovered callers and unaffected routes excluded.
+6. **[booking-pilot](skills/booking-pilot/SKILL.md)**: one appointment type, dialable, proven by a saved reservation and a taken-slot alternative.
+7. **[call-regression-test](skills/call-regression-test/SKILL.md)**: a bad call as a repeatable test with synthetic identities and pinned tool responses.
+8. **[scorecard-grader](skills/scorecard-grader/SKILL.md)**: a QA scorecard as judges, with false passes, false failures and sample size on held-out calls.
+9. **[canary-rollout](skills/canary-rollout/SKILL.md)**: a guarded share on a live route, version integrity through transfers and re-entry, expand or roll back.
+10. **[alert-rules](skills/alert-rules/SKILL.md)**: a symptom as threshold, window and minimum call count, backtested on an incident, a quiet period and a low-volume interval.
+11. **[api-tool-from-docs](skills/api-tool-from-docs/SKILL.md)**: one documented endpoint as one development tool, with a success case, an error case and a runnable example.
+12. **[change-and-test](skills/change-and-test/SKILL.md)**: the smallest edit on a branch, with a diff, two caller scripts and proof production did not move.
+
 The [full v2 surface map](skills/api-workspace/references/surface-map.md) also
 indexes the complete node-family catalog, verification zones, execution phases,
 tools/handoffs, collaboration, dispositions, and ancillary operational APIs.

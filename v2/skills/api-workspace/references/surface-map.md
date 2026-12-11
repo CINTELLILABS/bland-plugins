@@ -38,6 +38,18 @@ not replaced with guessed routes, model names, or private platform code.
 | Pathways page: library, copies, folders | [Pathway library](../../v2-lifecycle/references/pathway-library.md) | Owning agent, newest save versus pin, copies are independent. |
 | Overview pages (org and agent) | [Overview pages](../../analytics-cohorts/references/how-it-works.md#overview-pages) | Window (30 days on the globe, 90 on Analytics). |
 | Headline metric tiles, aggregate questions | [Metric tiles](../../analytics-cohorts/references/metrics.md), [measurement](../../analytics-cohorts/references/measurement.md) | Agent, window, attached `metric` target, backfill scope. |
+| SIP trunk setup, headers, SIP transfers, provider guides | [SIP setup](../../sip-setup/SKILL.md), [steps](../../sip-setup/references/setup.md) | Region, source IPs and allowlist state, trunk and egress mode, the stored form of each number, transfer method. |
+| Report and dashboard files | [Report dashboards](../../report-dashboards/SKILL.md) | Window and time zone, metric definitions and denominators, grading coverage, who may see which rows. |
+| Verifying a call's outcome | [Call outcome verification](../../call-outcome-verification/SKILL.md) | Promise turn, tool attempts, the system-of-record value, what could not be read. |
+| Integration failure diagnosis | [Integration diagnosis](../../integration-diagnosis/SKILL.md) | Failing and working exchange, consumed fields, scope and window, owner. |
+| Post-incident follow-up list | [Incident follow-up](../../incident-follow-up/SKILL.md) | Window, affected route, failure signature, what counts as resolved. |
+| Booking pilot | [Booking pilot](../../booking-pilot/SKILL.md) | Sandbox or mock, test profiles, one appointment type, the saved reservation. |
+| Regression test from a call | [Call regression test](../../call-regression-test/SKILL.md) | Source call, synthetic fixture, pinned tool responses, version of each run. |
+| Scorecard grader | [Scorecard grader](../../scorecard-grader/SKILL.md) | Tuning versus held-out calls, judge versions, supervisor threshold, sample size. |
+| Canary on a live route | [Canary rollout](../../canary-rollout/SKILL.md) | Approved share, gate metric, candidate calls and their version, rollback owner. |
+| Alert rule design | [Alert rules](../../alert-rules/SKILL.md) | Per-call symptom, share, window, minimum calls, backtest windows. |
+| Tool from API documentation | [API tool from docs](../../api-tool-from-docs/SKILL.md) | Documented endpoint, sandbox, credential reference, success and error fixtures. |
+| Branch change with a test | [Change and test](../../change-and-test/SKILL.md) | Base version, branch, diff, both test paths, production pin before and after. |
 
 Every feature also has a conceptual page; the index lists them under
 [How each feature works](index.md#how-each-feature-works).

@@ -7,7 +7,10 @@ import test from 'node:test';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../v2');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const entries = ['api-workspace', 'evaluations', 'call-analysis', 'analytics-authoring', 'analytics-cohorts',
-  'phone-numbers', 'knowledge-sources', 'agent-channels', 'outbound-calls', 'automations', 'tool-library', 'triage-issues', 'agent-launch', 'agent-environments', 'dispositions'];
+  'phone-numbers', 'knowledge-sources', 'agent-channels', 'outbound-calls', 'automations', 'tool-library', 'triage-issues', 'agent-launch', 'agent-environments', 'dispositions',
+  'sip-setup', 'report-dashboards', 'call-outcome-verification', 'integration-diagnosis', 'incident-follow-up',
+  'booking-pilot', 'call-regression-test', 'scorecard-grader', 'canary-rollout', 'alert-rules',
+  'api-tool-from-docs', 'change-and-test'];
 const surfaceReferences = [
   'skills/api-workspace/references/surface-map.md',
   'skills/v2-runtime/references/execution-order.md',
@@ -271,6 +274,7 @@ const LEAK_PATTERNS = [
   /\breturns? (?:provider |oauth )?(?:tokens|credentials)\b/i,
   /\bbtts/i, /\bnango\b/i, /\btemporal\b/i, /\bassemblyai\b/i,
 ];
+const AUDIO_CODEC_LINE = /\b(?:G\.?7\d\d|PCM[UA]|ulaw|alaw|codecs?)\b/i;
 function shippedDocs(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = resolve(dir, entry.name);
@@ -287,7 +291,9 @@ test('public wiki pages name no internal vendors, models, infrastructure or serv
     ...shippedDocs(resolve(repo, 'commands')), resolve(repo, 'CHANGELOG.md'), resolve(repo, 'dev/MIGRATION.md')];
   const hits = [];
   for (const file of files) {
-    readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    readFileSync(file, 'utf8').split('\n').forEach((raw, i) => {
+      // Opus is also an audio codec. A line that lists codecs may name it.
+      const line = AUDIO_CODEC_LINE.test(raw) ? raw.replace(/\bopus\b/gi, '') : raw;
       for (const pattern of LEAK_PATTERNS) {
         const match = line.match(pattern);
         if (match) hits.push(`${relative(resolve(root, '..'), file)}:${i + 1}: ${match[0]}`);
