@@ -9,7 +9,8 @@ correct calls. Never repair a test failure by weakening the caller or its checks
 List candidate and source variables separately. Identify each consumed variable's
 namespace, actual producer and consuming steps/tools: caller request data, native
 capture/extraction, prior tool response, dynamic code, environment or secret.
-Keep exact physical extraction keys, including casing and spaces. Template path
+Use compiled extraction keys: the compiler trims surrounding whitespace from
+source keys and keeps casing and interior characters unchanged. Template path
 resolution can differ from the physical key stored in a trace.
 
 List executable scenarios/responsibilities, reachable tools, root and scoped KBs,
@@ -82,9 +83,10 @@ required assertions against saved engine evidence, not prose judge opinions:
 ```
 
 `capture` optionally accepts `node_id`. `preserve` and `correction` optionally
-accept `from_node_id` and `to_node_id` to bind observed steps. Keys are exact
-physical keys, not template expressions. Use one capture check for every compiled
-extraction key and at least one preservation check on a collected variable.
+accept `from_node_id` and `to_node_id` to bind observed steps. Use compiled physical
+keys, not template expressions: trim surrounding whitespace from source keys,
+keeping casing and interior characters unchanged. Use one capture check for every
+compiled extraction key and at least one preservation check on a collected variable.
 Exercise cross-step routing, interruptions and resume behavior where applicable.
 Include corrections for caller-correctable values and assert downstream business
 behavior as well. A correction check requires a caller turn between observations;
