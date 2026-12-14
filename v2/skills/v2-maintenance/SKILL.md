@@ -37,7 +37,10 @@ The host enforces permissions; this skill does not grant them.
    integrations and layout. Do not rebuild the agent or insert routes just
    because the canvas hides generated behavior. A local edit alone is not a save.
 4. Parse and validate against the current supported schema; inspect the diff
-   and referenced destinations, tools, snippet pins and variables. Migration
+   and referenced destinations, tools, snippet pins and variables. A row
+   that collects a name, phone, email, address, ID or date carries
+   [`captureAs`](../v2-snapshot/references/node-catalog.md#variable-rows-two-different-contracts);
+   add it to rows you touch and report the others. Migration
    audit conventions are not universal validity requirements: do not reshape an
    existing agent merely to satisfy a migration-only check.
 5. Apply to the requested draft or save through the supported API, retaining

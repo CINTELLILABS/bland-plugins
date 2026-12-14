@@ -1,5 +1,31 @@
 # Changelog
 
+## norm 1.12.0 - 2026-12-11
+
+- Twelve field workflow skills. Each takes a job a deployment engineer hands
+  over and ends at a result that can be checked. They own the order and the
+  acceptance check; routes stay in the existing skills.
+- New `sip-setup` skill: connect a carrier, PBX or contact-center platform
+  over SIP. Intake, the inbound IP allowlist, a carrier-direct trunk with
+  digest credentials, numbers, routing to an agent, header mapping, SIP REFER
+  and other transfers, a guide per provider, a test plan and troubleshooting
+  by SIP code. `phone-numbers` keeps the owner check and the read-only
+  diagnosis, and no longer claims the "SIP trunk" trigger.
+- New `report-dashboards`, `call-outcome-verification`,
+  `integration-diagnosis`, `incident-follow-up`, `booking-pilot`,
+  `call-regression-test`, `scorecard-grader`, `canary-rollout`, `alert-rules`,
+  `api-tool-from-docs` and `change-and-test` skills.
+- Each new skill has a wiki index row, a surface map row and a benchmark under
+  `dev/benchmarks`.
+- The leak scan no longer flags the Opus audio codec on a line that lists
+  codecs.
+- Capture As is the default for collected values. `v2-authoring`,
+  `v2-maintenance`, `booking-pilot`, `/norm:build` and `/norm:validate` set or
+  check `captureAs` on every extraction row that collects a name, phone
+  number, email, address, ID or date. The node catalog lists each kind and its
+  parts.
+- The alerts API reference documents `delivery.slack`.
+
 ## norm 1.11.2 - 2026-12-02
 
 - Custom metrics can use `own_number` for exact matches on organization-owned

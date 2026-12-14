@@ -101,6 +101,7 @@ Every fabrication class below produced a real incident in production testing. In
 - Model choice is the LAST routing layer (see `v2-runtime`). Anything correctness-critical rides deterministic constructs: route steps on tool-output variables, tool response pathways, `alwaysPick` edges after code steps.
 - A step whose only job is silent routing/extraction should be a static pill (`useStaticText: true`, prompt ".") with its rules in the VARIABLE descriptions — a generative step with "stay silent" instructions will eventually speak, and what it says will be invented.
 - Every route step gets a fallback. Every write tool gets a temptation probe in the sim suite.
+- **Collected identity values use Capture As.** Any step that asks the caller for a name, phone number, email, address, ID or code, or date sets `captureAs` on that extraction row ([kinds and parts](../v2-snapshot/references/node-catalog.md#variable-rows-two-different-contracts)). The runtime reads the value back and confirms it before saving, so a booking or lookup tool gets the exact value. Do not write "spell it back" or "confirm the spelling" into the step prompt as well; two readbacks annoy the caller.
 
 ## Verification is part of building
 

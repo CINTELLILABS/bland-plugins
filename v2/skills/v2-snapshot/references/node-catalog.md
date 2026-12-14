@@ -170,15 +170,35 @@ Extraction rows on conversational steps include type and spelling mode:
 precision when appropriate; it is not evidence the extracted value is correct.
 Optional fields:
 
-- `captureAs` (`name`, `name.first`, `phone`, `email`, `address.street`, `id`,
-  `date`, …) turns on capture: the value is read back and confirmed with the
-  caller. Not every org has capture.
+- `captureAs` turns on capture: the runtime reads the caller's answer back,
+  confirms it, then writes it. Set it on every row that collects a name, a
+  phone number, an email, an address, an ID or code, or a date. Do not also
+  write a spell-it-back instruction into the prompt; the runtime does it.
 - `sensitive: true` keeps the value out of prompts, logs and call records; it
   reaches only outbound requests during the call.
 - `batchId` groups rows into one extraction call; distinct batches run in
   parallel.
 - `guardRailEnabled: false` opts the row out of the step's extraction guard
   rails.
+
+`captureAs` is a kind, or a kind and one part after a dot. A kind alone holds
+the whole value. Use one row per part you need saved separately:
+
+| Kind | Parts |
+|---|---|
+| `name` | `honorific`, `first`, `middle`, `last`, `suffix` |
+| `phone` | `number` |
+| `email` | `before_at`, `domain`, `email` |
+| `address` | `street_number`, `street_name`, `street`, `unit`, `city`, `state`, `postal_code`, `country` |
+| `id` | `id` |
+| `date` | `date` |
+
+```json
+{"id":"0b0a4c6e-3a55-4a5b-9a0e-2f5a1c7d9e10","key":"first_name","value":"The caller's first name","type":"string","accurateSpelling":false,"captureAs":"name.first"}
+```
+
+Use only these values. A free-text answer (a reason, a preference) takes no
+`captureAs`.
 
 Code-input rows are key/value mappings, not extraction instructions:
 

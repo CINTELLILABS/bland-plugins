@@ -45,6 +45,18 @@ dispositions, external resources and operational surfaces, read the
 | Choose, set or debug an agent's voice and language | [Voices](../../v2-lifecycle/references/voices.md) |
 | Read text, chat and voice threads for one agent; export | [Conversations](../../call-analysis/references/conversations.md) |
 | How is the agent doing; add or edit a headline metric tile | [Measurement](../../analytics-cohorts/references/measurement.md), [metric tiles](../../analytics-cohorts/references/metrics.md) |
+| Connect a carrier, PBX or contact-center platform over SIP; trunks, headers, SIP transfers, provider guides; a SIP call fails with a SIP code | [SIP setup](../../sip-setup/SKILL.md), [steps](../../sip-setup/references/setup.md), [provider guides](../../sip-setup/references/providers.md), [headers](../../sip-setup/references/headers.md), [transfers](../../sip-setup/references/transfers.md), [troubleshooting](../../sip-setup/references/troubleshooting.md) |
+| Build an HTML report or dashboard file from call data, with drill-down and a CSV | [Report dashboards](../../report-dashboards/SKILL.md) |
+| Did what the agent told the caller actually happen (booking, cancellation) | [Call outcome verification](../../call-outcome-verification/SKILL.md) |
+| Compare a failing integration exchange with a working one; write the handoff | [Integration diagnosis](../../integration-diagnosis/SKILL.md) |
+| Who still needs a follow-up after an incident | [Incident follow-up](../../incident-follow-up/SKILL.md) |
+| Stand up a dialable booking pilot against a sandbox | [Booking pilot](../../booking-pilot/SKILL.md) |
+| Turn a bad production call into a repeatable test | [Call regression test](../../call-regression-test/SKILL.md) |
+| Turn a QA scorecard into a calibrated grader with a disagreement report | [Scorecard grader](../../scorecard-grader/SKILL.md) |
+| Canary a version on a live route; expand or roll back | [Canary rollout](../../canary-rollout/SKILL.md) |
+| Design and backtest an alert rule (silent calls, thresholds, false alarms) | [Alert rules](../../alert-rules/SKILL.md) |
+| Build one tool from API documentation and prove it on a sandbox | [API tool from docs](../../api-tool-from-docs/SKILL.md) |
+| Make a change on a branch and return a diff and a test | [Change and test](../../change-and-test/SKILL.md) |
 | What the dashboard sends Norm, which writes refresh the page, OAuth versus API-key reach | [Workspace and page state](workspace.md), [connection modes](api.md#connection-modes) |
 
 ## How each feature works
