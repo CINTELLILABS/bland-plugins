@@ -1,5 +1,11 @@
 # Changelog
 
+## norm 1.11.3 - 2026-12-14
+
+- Query metric rates can narrow their denominator with `spec.denominator_where`.
+  Document the scoped-number resolution-rate example, shared ownership rules,
+  and the refusal of denominator predicates on judgment metrics.
+
 ## norm 1.11.2 - 2026-12-02
 
 - Custom metrics can use `own_number` for exact matches on organization-owned
