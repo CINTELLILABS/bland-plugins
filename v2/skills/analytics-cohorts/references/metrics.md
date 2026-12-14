@@ -81,9 +81,10 @@ Budget: one read. A question never writes.
 1. **Read** `GET …/metrics` for the scope. Note the customer count (the cap is
    10 and overrides count), each `key`, and the row being edited.
 2. **Write the definition** ([the definition](#the-definition)). For a query
-   metric, validate `spec.where` offline in metric mode:
-   `node scripts/validate-predicate.cjs --metric <predicate.json>` on
-   `{ "where": … }`. The API also checks phone-number ownership.
+   metric, validate `spec.where` and, when present, `spec.denominator_where`
+   offline in metric mode: `node scripts/validate-predicate.cjs --metric <predicate.json>`
+   on `{ "where": <predicate> }`, once for each predicate. The API also checks
+   phone-number ownership.
 3. **Confirm a judgment save.** A judgment create, or an edit that changes
    `kind`, `source`, `denominator` or `spec` and leaves or makes the metric a
    judgment metric, starts scoring the last 90 days of calls with the
@@ -161,9 +162,15 @@ the envelope `{ data, errors }`; a refusal has `data: null`,
 - `denominator`: `connected` or `total`.
 - Unknown keys are refused, in the body and in `spec`.
 
-**Query spec** `{ where, value? }`. `where` is the cohort grammar
-([grammar](grammar.md)) with the same refusal messages, reported under
-`spec.where`. `value` is `{ "col": "<column>" }`: required for `mean`,
+**Query spec** `{ where, denominator_where?, value? }`. Both predicates use
+the cohort grammar ([grammar](grammar.md)). Refusals name `spec.where` or
+`spec.denominator_where`. Without `denominator_where`, the denominator stays
+all connected calls (`connected`) or all non-excluded calls (`total`). With
+it, the denominator is that population AND `denominator_where`. The numerator
+counts only calls that match both `where` and the denominator. For a mean,
+both the sum and the count use that intersection.
+
+`value` is `{ "col": "<column>" }`: required for `mean`,
 refused for `rate` and `count`, and it must be a numeric `calls` column from
 [tables](tables.md) (for example `call_length` or `price`).
 
@@ -186,6 +193,40 @@ Synthetic example to exclude two organization-owned test numbers:
 { "where": { "col": "own_number", "op": "not_in", "value": ["+12025550100", "+12025550101"] } }
 ```
 
+Synthetic resolution-rate example for one organization-owned number since
+November 9: the denominator includes all calls to that number from that date;
+the numerator includes those calls with any of three resolution tags. Confirm
+the requested year, timezone, number ownership and exact tag names before saving.
+
+```json
+{
+  "label": "Support resolution rate",
+  "kind": "rate",
+  "source": "query",
+  "denominator": "total",
+  "spec": {
+    "where": {
+      "or": [
+        { "col": "pathway_tags", "op": "contains", "value": "resolution_blackboard" },
+        { "col": "pathway_tags", "op": "contains", "value": "resolution_password_reset" },
+        { "col": "pathway_tags", "op": "contains", "value": "resolution_office_support" }
+      ]
+    },
+    "denominator_where": {
+      "and": [
+        { "col": "own_number", "op": "=", "value": "+12025550100" },
+        { "col": "created_at", "op": ">=", "value": "2026-11-09T00:00:00Z" }
+      ]
+    }
+  }
+}
+```
+
+The page's time window still applies. `pathway_tags contains` matches a
+case-sensitive substring, not an exact tag token. Changing only
+`denominator_where` creates a new key and plans a fresh automatic backfill.
+Ownership rules apply to both predicates.
+
 **Judgment spec** over a published disposition of this agent:
 
 ```json
@@ -202,7 +243,8 @@ Synthetic example to exclude two organization-owned test numbers:
 - `rate` and `count` take a boolean or enum value and at least one
   `numerator` bucket (`"true"`/`"false"`, or enum option keys).
 - `mean` takes a number value and an empty `numerator`.
-- Judgment metrics are agent-scoped only.
+- Judgment metrics are agent-scoped only. `denominator_where` is not supported
+  for judgment metrics; the API refuses it with `INVALID_METRIC`.
 
 ## Write answers
 
