@@ -27,6 +27,8 @@ Budget: the call, its tool log, the tool definition, one record read.
    transcript and name the recording for a human to check.
 2. **The attempts.** `bland_api_get` `/v2/tools/logs?call_id=<call id>`, in
    order: each attempt, its inputs, `status`, `error_type` and duration.
+   The log has no row for webhook and code steps, or for a tool that fell
+   back to the HTTP path. Check the event timeline before saying nothing ran.
    Read [evidence for one call](../call-analysis/references/retrieval.md#evidence-for-one-call)
    and tell a demoted definition from an upstream error
    ([the HTTP-0 trap](../v2-runtime/references/tool-library.md#the-http-0-trap)).
@@ -37,7 +39,7 @@ Budget: the call, its tool log, the tool definition, one record read.
 
 | Verdict | Evidence |
 |---|---|
-| Said, never attempted | A promise turn and no tool row for the action |
+| Said, never attempted | A promise turn, and the call's event timeline shows no tool, webhook or code step for the action. Without the timeline: Unresolved |
 | Attempted, failed | A row with `status: "error"`; quote `error_message` |
 | Written, not acknowledged | A timeout or error on the call, and the record shows the change |
 | Saved with a wrong value | The record differs from the requested fields; name each field |

@@ -5,6 +5,11 @@ Each guide lists only what is specific to that platform. The
 means Bland already accepts that platform's published IPs, so you don't need
 to send any ([Step 1](setup.md#step-1-firewalls-both-sides)).
 
+`<sip_server>` is the host your region read returned, `sip_server` from
+`GET /v1/sip/outbound-setup` (for example `us2.sip.bland.ai`). Regions are
+independent: a number attached in one region is not reachable through
+another region's host.
+
 ## Carriers
 
 ### Twilio Elastic SIP Trunking
@@ -13,7 +18,7 @@ Already allowed.
 
 **Inbound (Twilio to Bland)**
 1. Twilio Console → Elastic SIP Trunking → your trunk → General: turn on **Secure Trunking**. Without it, calls get a 488 or connect for 0 seconds.
-2. Origination → add the Origination URI `sip:us2.sip.bland.ai:5061;transport=tls`. Use `sip:`, not `sips:`, and use port 5061; other ports are reserved for carriers.
+2. Origination → add the Origination URI `sip:<sip_server>:5061;transport=tls`. Use `sip:`, not `sips:`, and use port 5061; other ports are reserved for carriers.
 3. Assign the numbers to the trunk, then attach the same numbers on Bland ([Step 3](setup.md#step-3-attach-numbers)).
 
 **Outbound (carrier-direct)**
@@ -32,10 +37,10 @@ Already allowed. Use this when your Twilio app forwards calls to Bland.
 
 - Dial Bland with:
   ```xml
-  <Dial><Sip>sip:+14155550100@us2.sip.bland.ai:5061;transport=tls;secure=true</Sip></Dial>
+  <Dial><Sip>sip:+14155550100@<sip_server>:5061;transport=tls;secure=true</Sip></Dial>
   ```
   `secure=true` is required. With `transport=tls` alone, Twilio still sends plain RTP.
-- Pass data as URI headers: `sip:+1415…@us2.sip.bland.ai:5061;transport=tls;secure=true?X-Member-Id=123`.
+- Pass data as URI headers: `sip:+1415…@<sip_server>:5061;transport=tls;secure=true?X-Member-Id=123`.
 - The user part (`+14155550100`, or an extension such as `8991002`) must be attached on Bland exactly as written.
 - **REFER back:** a Bland REFER goes to your Twilio call. Add `referUrl` to your `<Dial>` and have that TwiML dial the target.
 - A Twilio account can only dial `*.sip.twilio.com` domains it owns. Bland can't transfer into your SIP domain directly; use REFER or a phone number.
@@ -45,7 +50,7 @@ Already allowed. Use this when your Twilio app forwards calls to Bland.
 Already allowed, all regions.
 
 **Inbound**
-1. Create an **FQDN connection** with the FQDN `us2.sip.bland.ai`, port 5061.
+1. Create an **FQDN connection** with the FQDN `<sip_server>`, port 5061.
 2. Inbound settings: transport **TLS**, **SRTP on**, number format **+E.164**, subdomain empty.
 3. Assign the numbers to the connection.
 
@@ -60,7 +65,7 @@ Already allowed, all regions.
 Already allowed (Bandwidth and Voxbone ranges).
 
 1. Ask your Bandwidth rep to **enable the Bland interconnect**. SIP tools need a Bandwidth enterprise plan.
-2. **Inbound:** a Voice Configuration Package that routes your numbers to `us2.sip.bland.ai:5061`, TLS.
+2. **Inbound:** a Voice Configuration Package that routes your numbers to `<sip_server>:5061`, TLS.
 3. **Outbound:** create a SIP credential realm (for example `<name>.auth.bandwidth.com`). Bland trunk: `sip_endpoint: "sip:<name>.auth.bandwidth.com"`, `egress_mode: "direct"`, the realm's credentials.
 4. If Bandwidth gives you a per-account trunk port, set `options.port` to it. Otherwise leave it unset; Bland resolves SRV.
 
@@ -69,7 +74,7 @@ Already allowed (Bandwidth and Voxbone ranges).
 Already allowed (signaling and registrar IPs). DIDWW publishes its own Bland guide at
 `doc.didww.com/integrations/bland-ai`.
 
-- Route to `us2.sip.bland.ai:5061`, TLS, SRTP-SDES.
+- Route to `<sip_server>:5061`, TLS, SRTP-SDES.
 - Outbound uses DIDWW trunk credentials with `egress_mode: "direct"`.
 - DIDWW sends media from wide ranges (46.19.208.0/21, 185.238.172.0/22). Bland's media side needs no allowlist.
 
@@ -77,7 +82,7 @@ Already allowed (signaling and registrar IPs). DIDWW publishes its own Bland gui
 
 Already allowed.
 
-- Point the trunk at `us2.sip.bland.ai:5061`, TLS, SRTP.
+- Point the trunk at `<sip_server>:5061`, TLS, SRTP.
 - For outbound, use the carrier's termination host and credentials with `egress_mode: "direct"`.
 - Vonage: use Vonage **SIP Trunking** (Business), not the Vonage API dashboard's `sip.nexmo.com` app endpoint.
 
@@ -88,7 +93,7 @@ Already allowed.
 Already allowed (Five9 SBC ranges, including the AI Agent Connect SBCs).
 
 1. **Order** AI Agent Connect (or a bring-your-own SIP trunk) through your Five9 account team. Five9 builds the trunk from its SIP workbook. Give Five9:
-   - host `us2.sip.bland.ai`, TLS 5061, SRTP
+   - host `<sip_server>`, TLS 5061, SRTP
    - all six US IPs
    - ISRG Root X1
    - number format E.164 or 10-digit
@@ -108,7 +113,7 @@ Already allowed (Five9 SBC ranges, including the AI Agent Connect SBCs).
 
 Already allowed for US West 2 (`usw2`). For any other Genesys region, look up that region's BYOC Cloud **media tier** IPs (Genesys publishes them per region; that's where Genesys SIP comes from) and email them to support@bland.ai ([Step 1](setup.md#step-1-firewalls-both-sides)).
 
-1. Use a **BYOC Cloud** trunk (not Genesys Cloud Voice). External trunk → SIP servers: `us2.sip.bland.ai`, port 5061, TLS, SRTP on.
+1. Use a **BYOC Cloud** trunk (not Genesys Cloud Voice). External trunk → SIP servers: `<sip_server>`, port 5061, TLS, SRTP on.
 2. On the trunk's **SIP access control** list, add Bland's 2 signaling and 4 media IPs.
 3. **Bland trunk:**
    - `sip_endpoint: "sip:<org>.byoc.<region>.pure.cloud"`, copied from the trunk's settings in Genesys. The region part varies, for example `usw2` or `use1`.
@@ -141,7 +146,7 @@ arrive as SIP headers.
 
 Already allowed (Talkdesk's published ranges).
 
-1. Use **Conversation Orchestrator** (bring your own AI) or BYOC. Both are Talkdesk add-ons. Talkdesk sends calls to `sip:<number or name>@us2.sip.bland.ai:5061;transport=tls` with SRTP.
+1. Use **Conversation Orchestrator** (bring your own AI) or BYOC. Both are Talkdesk add-ons. Talkdesk sends calls to `sip:<number or name>@<sip_server>:5061;transport=tls` with SRTP.
 2. **Escalate back** with REFER:
    - Turn on SIP REFER on the agent's Transfer step.
    - Target a number on your Talkdesk trunk, for example `sip:+1…@us1.sip.a.cpaas.talkdeskapp.com`, not a generic escalation URI.
@@ -180,7 +185,7 @@ Bland isn't on that list.
 
 ### Call tracking (Retreaver, Ringba and similar)
 
-1. Send calls to `sip:<number>@us2.sip.bland.ai:5061;transport=tls` with SRTP. The platform must support TLS; there's no 5060.
+1. Send calls to `sip:<number>@<sip_server>:5061;transport=tls` with SRTP. The platform must support TLS; there's no 5060.
 2. Email support@bland.ai the platform's SIP source IPs ([Step 1](setup.md#step-1-firewalls-both-sides)).
 3. Tracking data sent as `X-` headers becomes variables (`{{sip_header_x-...}}`), or map them.
 4. **Transferring to a buyer:**
@@ -194,7 +199,7 @@ These always need their public IP added by Bland support ([Step 1](setup.md#step
 ### 3CX
 
 1. **Add a SIP trunk** (generic):
-   - Registrar/server `us2.sip.bland.ai`, port 5061, **TLS**
+   - Registrar/server `<sip_server>`, port 5061, **TLS**
    - Authentication: IP-based, no registration
    - Set a **main trunk number**
 2. **Trunk options:**
@@ -245,7 +250,7 @@ These always need their public IP added by Bland support ([Step 1](setup.md#step
 
 1. Add Bland's six IPs as trusted peers (`voice service voip` → `ip address trusted list`) and to the SIP trunk security profile.
 2. Dial-peer toward Bland:
-   - `session target dns:us2.sip.bland.ai:5061`
+   - `session target dns:<sip_server>:5061`
    - `session transport tcp tls`
    - `srtp`
    - G.711 codecs
@@ -257,10 +262,10 @@ These always need their public IP added by Bland support ([Step 1](setup.md#step
 
 ### Any other SBC or PBX (AudioCodes, Ribbon, Avaya SBCE, Kamailio, OpenSIPS and so on)
 
-1. Peer: `us2.sip.bland.ai`, TLS 1.2+ on 5061, ISRG Root X1 trusted, SRTP-SDES, codecs G.711/G.722/Opus, RFC 2833 DTMF.
+1. Peer: `<sip_server>`, TLS 1.2+ on 5061, ISRG Root X1 trusted, SRTP-SDES, codecs G.711/G.722/Opus, RFC 2833 DTMF.
 2. Trust and allow all six Bland IPs (signaling TCP 5061, media UDP 16384–32768). Disable SIP ALG.
 3. Email your public signaling IPs to support@bland.ai.
-4. Send `INVITE sip:<attached number>@us2.sip.bland.ai:5061;transport=tls`.
+4. Send `INVITE sip:<attached number>@<sip_server>:5061;transport=tls`.
 5. Identify Bland's calls to you (outbound and transfers) by its two signaling IPs.
 6. If you challenge with 401/407, give Bland credentials and set them on the Bland trunk.
 7. For cold transfers, accept REFER, or leave SIP REFER off on the Transfer step.

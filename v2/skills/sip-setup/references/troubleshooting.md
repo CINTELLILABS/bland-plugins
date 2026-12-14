@@ -10,7 +10,7 @@ the time (UTC) and the numbers.
 | 400 "Invalid request payload" / "Invalid trunk payload" | The error names the field. Common cases: `headers` sent as a bare list instead of `{ "direction", "headers": [...] }`; a `uui` entry without `purpose` or `encoding`; `service` missing on attach | Fix the named field; copy the shapes in [Step 3](setup.md#step-3-attach-numbers) and the [headers reference](headers.md) |
 | "Invalid SIP endpoint address provided" | Endpoint missing the `sip:` prefix, or not a valid host | Use `sip:host` (for example `sip:pbx.example.com`), and set the port in `options.port` |
 | "This number is already attached to another organization, or belongs to Bland" | The number is attached in another Bland organization, or lives on Bland's carrier | Attach the number your carrier serves; email support@bland.ai if you own it |
-| "…is provisioned on Bland's carrier, so it cannot be attached to a SIP trunk" | The number was bought on Bland | Use a number on your own carrier, or release the Bland number first |
+| "…is provisioned on Bland's carrier, so it cannot be attached to a SIP trunk" | The number was bought on Bland | Use a number on your own carrier. Do not release the Bland number to get around this: a release is permanent and does not make the number attachable |
 | "Direction … already exists on this number" | That direction is already attached (possibly in the `+`/no-`+` form) | Update it with `POST /v1/sip/update`, or detach and re-attach |
 | "Inbound REGISTER auth requires register_auth" | `auth_mode: "register"` without credentials | Add `register_auth` with a username and an 8–256 character password |
 | `/v2/agents/…/inbound/attach` returns 400 `NO_VERSIONS` | The agent has no saved version | Save the agent, then attach |
@@ -32,7 +32,7 @@ the time (UTC) and the numbers.
 | Calls drop when Bland hangs up or transfers, or never end on your side | Your PBX or firewall refuses Bland's own TLS connections to it, so Bland's BYE or REFER can't be delivered | Allow inbound TCP 5061 from Bland's signaling IPs too, not only replies |
 | Cancelled at about 5 seconds | Customer's no-answer timer is too short | 10 seconds or more |
 | 603 Decline or 404 Unallocated | Number not attached on Bland, or attached in a different form | Attach the exact number the INVITE carries |
-| TLS handshake fails | Far side doesn't trust ISRG Root X1, or uses an IP instead of the hostname | Add ISRG Root X1; dial `us2.sip.bland.ai` |
+| TLS handshake fails | Far side doesn't trust ISRG Root X1, or uses an IP instead of the hostname | Add ISRG Root X1; dial your region's `sip_server` hostname |
 | One-way audio from a PBX | PBX advertises the wrong public IP (STUN/NAT), or media ports blocked | Set the public IP explicitly; allow UDP 16384–32768 from the 4 media IPs |
 | 481 Call/Transaction Does Not Exist (Five9) | Bland IPs on more than one Five9 trunk | Ask Five9 for a separate SBC |
 | Header value missing in the agent | Name or case mismatch, or not an `X-` header | Check `{{sip_header_x-...}}`; fix the mapping `key` |
