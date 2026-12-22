@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 "use strict";
 /**
- * Bland plugin — end-to-end flow test. Run in your OWN terminal (not through the
- * agent) so writes aren't classifier-gated:
+ * Bland plugin end-to-end flow test. Requires Node >= 18.
+ * Set BLAND_API_KEY securely in your environment and explicitly choose a
+ * trusted test server. The script sends your key to that server.
  *
+ * Set NORM_TEST_PATHWAY to a test pathway you control on that server.
  *   BLAND_API_URL=https://your-dev-server.example node dev/scripts/e2e-test.cjs
  *
- * Key: reads BLAND_API_KEY, else ~/Downloads/api_key (4).txt. Needs node >= 18.
  * It creates a THROWAWAY pathway, exercises clone/generate/edit/rebuild/commit/
  * verify + a chat-sim turn, then deletes the throwaway. Nothing else is touched.
  */
@@ -18,12 +19,13 @@ const { execFileSync } = require("child_process");
 const HERE = __dirname;
 const CODEC = path.join(HERE, "..", "..", "bin", "norm-sync.cjs");
 const BUNDLE = path.join(HERE, "..", "..", "bin", "engine.bundle.cjs");
-const BASE = (process.env.BLAND_API_URL || "https://kylelocaldev.internal.bland.ai").replace(/\/+$/, "");
-const REF_PATHWAY = process.env.NORM_TEST_PATHWAY || "2370b271-9da3-45c3-bdc5-bb8c51b1d338";
-
-let KEY = process.env.BLAND_API_KEY;
-if (!KEY) { try { KEY = fs.readFileSync(path.join(os.homedir(), "Downloads", "api_key (4).txt"), "utf8").trim(); } catch {} }
-if (!KEY) { console.error("No API key. Set BLAND_API_KEY or put it in ~/Downloads/api_key (4).txt"); process.exit(1); }
+const BASE = process.env.BLAND_API_URL?.trim().replace(/\/+$/, "");
+const KEY = process.env.BLAND_API_KEY?.trim();
+const REF_PATHWAY = process.env.NORM_TEST_PATHWAY?.trim();
+if (!BASE || !KEY || !REF_PATHWAY) {
+  console.error("Set BLAND_API_URL, BLAND_API_KEY and NORM_TEST_PATHWAY to run the end-to-end test.");
+  process.exit(1);
+}
 
 const R = [];
 const rec = (name, ok, detail) => { R.push(ok); console.log(`  ${ok ? "\x1b[32m✅" : "\x1b[31m❌"} ${name}\x1b[0m${detail ? ` — ${detail}` : ""}`); };
